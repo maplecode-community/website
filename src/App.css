@@ -9,7 +9,7 @@ body {
     width: 100%;
     height: 100dvh;
     object-fit: cover;
-    object-position: right center;
+    object-position: right top;
   }
 
   .title {
@@ -29,7 +29,7 @@ body {
 
     background: transparent;
 
-    transition: cubic-bezier(0.075, 0.82, 0.165, 1) 0.6s;
+    transition: background 0.6s cubic-bezier(0.075, 0.82, 0.165, 1);
   }
 
   .window-linkedin {
@@ -41,7 +41,7 @@ body {
 
     background: transparent;
 
-    transition: cubic-bezier(0.075, 0.82, 0.165, 1) 0.6s;
+    transition: background 0.6s cubic-bezier(0.075, 0.82, 0.165, 1);
   }
 
   .window-luma:hover {
