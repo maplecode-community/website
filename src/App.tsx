@@ -10,6 +10,58 @@ const IMAGE_HEIGHT = 3456;
 
 const IMAGE_ASPECT_RATIO = IMAGE_WIDTH / IMAGE_HEIGHT;
 
+const SCALE_X = 1050;
+const SCALE_Y = 1000;
+
+const LUMA = {
+  referenceX: {
+    top: 150,
+    right: 214,
+    width: 65,
+    height: 126,
+  },
+  referenceY: {
+    top: 195,
+    right: 270,
+    width: 87,
+    height: 156,
+  },
+};
+
+const LINKEDIN = {
+  referenceX: {
+    top: 150,
+    right: 86,
+    width: 65,
+    height: 126,
+  },
+  referenceY: {
+    top: 195,
+    right: 108,
+    width: 87,
+    height: 156,
+  },
+};
+
+type Content = typeof LUMA;
+
+function calculate(content: Content, isWider: boolean) {
+  if (isWider) {
+    return {
+      top: content.referenceX.top * SCALE_X,
+      right: content.referenceX.right * SCALE_X,
+      width: content.referenceX.width * SCALE_X,
+      height: content.referenceX.height * SCALE_X,
+    };
+  }
+  return {
+    top: content.referenceY.top * SCALE_Y,
+    right: content.referenceY.right * SCALE_Y,
+    width: content.referenceY.width * SCALE_Y,
+    height: content.referenceY.height * SCALE_Y,
+  };
+}
+
 export default function App() {
   const [size, setSize] = createSignal({
     width: 0,
@@ -44,41 +96,8 @@ export default function App() {
     });
   }
 
-  const lumaBox = createMemo(() => {
-    if (isWiderThanImageAspectRatio()) {
-      return {
-        top: (150 / 1050) * size().width,
-        right: (214 / 1050) * size().width,
-        width: (65 / 1050) * size().width,
-        height: (126 / 1050) * size().width,
-      };
-    }
-
-    return {
-      top: (195 / 1000) * size().height,
-      right: (270 / 1000) * size().height,
-      width: (87 / 1000) * size().height,
-      height: (156 / 1000) * size().height,
-    };
-  });
-
-  const linkedInBox = createMemo(() => {
-    if (isWiderThanImageAspectRatio()) {
-      return {
-        top: (150 / 1050) * size().width,
-        right: (86 / 1050) * size().width,
-        width: (65 / 1050) * size().width,
-        height: (126 / 1050) * size().width,
-      };
-    }
-
-    return {
-      top: (195 / 1000) * size().height,
-      right: (108 / 1000) * size().height,
-      width: (87 / 1000) * size().height,
-      height: (156 / 1000) * size().height,
-    };
-  });
+  const lumaBox = createMemo(() => calculate(LUMA, isWiderThanImageAspectRatio()));
+  const linkedInBox = createMemo(() => calculate(LINKEDIN, isWiderThanImageAspectRatio()));
 
   createEffect(
     () => isWiderThanImageAspectRatio(),
