@@ -17,43 +17,79 @@ const mobileArt = import.meta.env.SSR ? inlineArt(mobileSvg) : "";
 const LUMA = "https://luma.com/maplecode";
 const LINKEDIN = "https://www.linkedin.com/company/maplecode-toronto/";
 
-// Hotspot coordinates are in each artwork's own viewBox units, so they stay
-// glued to the painted windows at any viewport size.
+// All coordinates are in each artwork's own viewBox units, so they stay glued
+// to the painted windows at any viewport size.
 // `xMaxYMin slice` fills the screen (like object-fit: cover) while pinning the
 // top-right corner: the roofline and building edge never get cropped; any
 // excess is trimmed from the bottom and left.
 //
 // Both links sit in the left window column (the one beside the balcony),
-// because the mobile artwork only shows that column.
+// because the mobile artwork only shows that column. Only the upper pane of
+// each window glows and is clickable.
+
+type Pane = { x: number; y: number; width: number; height: number };
+
+function GlowFilter(props: { id: string }) {
+  return (
+    <filter id={props.id} x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10" />
+    </filter>
+  );
+}
+
+// Rooted in <g> (not <a>) so Solid builds the template in the SVG namespace.
+function WindowLink(props: { href: string; label: string; pane: Pane; glow: string }) {
+  const halo = 10;
+  return (
+    <g class="window-link">
+      <a href={props.href} target="_blank" rel="noopener noreferrer" aria-label={props.label}>
+        <rect
+          class="window-link__glow"
+          x={props.pane.x - halo}
+          y={props.pane.y - halo}
+          width={props.pane.width + halo * 2}
+          height={props.pane.height + halo * 2}
+          filter={`url(#${props.glow})`}
+        />
+        {/* The exact pane: the only clickable area, and the focus ring. */}
+        <rect
+          class="window-link__pane"
+          x={props.pane.x}
+          y={props.pane.y}
+          width={props.pane.width}
+          height={props.pane.height}
+        />
+      </a>
+    </g>
+  );
+}
 
 export function DesktopScene() {
   return (
     <svg class="scene scene--desktop" viewBox="0 0 2048 1536" preserveAspectRatio="xMaxYMin slice">
+      <defs>
+        <GlowFilter id="d-window-glow" />
+      </defs>
+
       {/* oxlint-disable-next-line solid/no-innerhtml -- our own build-time asset */}
       <g innerHTML={desktopArt} />
 
-      <text id="title-desktop" class="title" x="880" y="520" text-anchor="middle" font-size="170">
+      <text class="title" x="880" y="520" text-anchor="middle" font-size="170">
         Maple Code
       </text>
 
-      <a
-        class="hotspot"
+      <WindowLink
         href={LUMA}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Events on Luma"
-      >
-        <rect x="1503" y="300" width="130" height="236" />
-      </a>
-      <a
-        class="hotspot"
+        label="Events on Luma"
+        glow="d-window-glow"
+        pane={{ x: 1519, y: 318, width: 95, height: 97 }}
+      />
+      <WindowLink
         href={LINKEDIN}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Maple Code on LinkedIn"
-      >
-        <rect x="1503" y="697" width="130" height="242" />
-      </a>
+        label="Maple Code on LinkedIn"
+        glow="d-window-glow"
+        pane={{ x: 1519, y: 714, width: 95, height: 97 }}
+      />
     </svg>
   );
 }
@@ -61,34 +97,32 @@ export function DesktopScene() {
 export function MobileScene() {
   return (
     <svg class="scene scene--mobile" viewBox="0 0 1152 2048" preserveAspectRatio="xMaxYMin slice">
+      <defs>
+        <GlowFilter id="m-window-glow" />
+      </defs>
+
       {/* oxlint-disable-next-line solid/no-innerhtml -- our own build-time asset */}
       <g innerHTML={mobileArt} />
 
-      <text id="title-mobile" class="title" x="450" y="330" text-anchor="middle" font-size="150">
+      <text class="title" x="450" y="330" text-anchor="middle" font-size="150">
         <tspan x="450">Maple</tspan>
         <tspan x="450" dy="150">
           Code
         </tspan>
       </text>
 
-      <a
-        class="hotspot"
+      <WindowLink
         href={LUMA}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Events on Luma"
-      >
-        <rect x="866" y="393" width="178" height="308" />
-      </a>
-      <a
-        class="hotspot"
+        label="Events on Luma"
+        glow="m-window-glow"
+        pane={{ x: 888, y: 416, width: 131, height: 128 }}
+      />
+      <WindowLink
         href={LINKEDIN}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Maple Code on LinkedIn"
-      >
-        <rect x="866" y="920" width="178" height="326" />
-      </a>
+        label="Maple Code on LinkedIn"
+        glow="m-window-glow"
+        pane={{ x: 888, y: 941, width: 131, height: 133 }}
+      />
     </svg>
   );
 }

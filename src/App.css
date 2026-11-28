@@ -31,24 +31,72 @@ body {
   fill: white;
   pointer-events: none;
   user-select: none;
+  /* Units are SVG user units, so the drift scales with the scene. */
+  animation: title-float 7s ease-in-out infinite;
 }
 
-.hotspot rect {
-  fill: white;
-  fill-opacity: 0;
-  transition: fill-opacity 0.6s cubic-bezier(0.075, 0.82, 0.165, 1);
+@keyframes title-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
 }
 
-.hotspot:hover rect,
-.hotspot:focus-visible rect {
-  fill-opacity: 0.2;
+/* --- Window links: a soft light breathing in the upper pane --- */
+
+.window-link__glow {
+  fill: #fff4c2;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  opacity: 0.15;
+  animation: window-glow 3.2s ease-in-out infinite alternate;
+  transition: opacity 0.4s ease;
 }
 
-.hotspot:focus-visible {
+/* Offset the second window so the two don't pulse in lockstep. */
+.window-link + .window-link .window-link__glow {
+  animation-delay: -1.6s;
+}
+
+@keyframes window-glow {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+
+.window-link__pane {
+  /* transparent still counts as painted, so the pane is the hit target */
+  fill: transparent;
+  cursor: pointer;
+}
+
+.window-link a:hover .window-link__glow,
+.window-link a:focus-visible .window-link__glow {
+  animation: none;
+  opacity: 0.85;
+}
+
+.window-link a:focus-visible {
   outline: none;
 }
 
-.hotspot:focus-visible rect {
+.window-link a:focus-visible .window-link__pane {
   stroke: white;
-  stroke-width: 4;
+  stroke-width: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title,
+  .window-link__glow {
+    animation: none;
+  }
+  .window-link__glow {
+    opacity: 0.35;
+  }
 }
