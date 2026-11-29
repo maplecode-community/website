@@ -4,24 +4,36 @@ body {
 }
 
 .scene {
+  /* Artwork size in viewBox units, and where portrait crops its right edge. */
+  --art-w: 2048;
+  --art-h: 1536;
+  --portrait-right-edge: 1700;
+
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
   width: 100%;
   height: 100dvh;
   max-width: none;
 }
 
-/* One breakpoint: portrait-ish screens get the tall artwork. */
-.scene--mobile {
+.title--narrow {
   display: none;
 }
 
+/* Portrait: show the full art height and cut the right edge at
+   --portrait-right-edge. The SVG box matches the art's aspect ratio, so
+   nothing is scaled unevenly; the left side simply runs off-screen. */
 @media (max-aspect-ratio: 1/1) {
-  .scene--desktop {
+  .scene {
+    width: calc(100dvh * var(--art-w) / var(--art-h));
+    right: calc(100dvh * (var(--portrait-right-edge) - var(--art-w)) / var(--art-h));
+  }
+  .title--wide {
     display: none;
   }
-  .scene--mobile {
-    display: block;
+  .title--narrow {
+    display: inline;
   }
 }
 
@@ -32,7 +44,7 @@ body {
   pointer-events: none;
   user-select: none;
   /* Units are SVG user units, so the drift scales with the scene. */
-  animation: title-float 7s ease-in-out infinite;
+  animation: title-float 3s ease-in-out infinite;
 }
 
 @keyframes title-float {
@@ -52,7 +64,7 @@ body {
   mix-blend-mode: screen;
   pointer-events: none;
   opacity: 0.15;
-  animation: window-glow 3.2s ease-in-out infinite alternate;
+  animation: window-glow 2s ease-in-out infinite alternate;
   transition: opacity 0.4s ease;
 }
 

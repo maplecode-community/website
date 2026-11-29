@@ -10,12 +10,12 @@ export default {
   plugins: [
     "preset-default",
     {
-      // Both scenes are inlined into one page, so their gradient ids must not
-      // collide: cityscape-background-desktop.svg → "d-…", mobile → "m-…".
+      // The art is inlined into the page, so namespace its gradient ids
+      // ("d-…") to keep them from colliding with anything else on the page.
       name: "prefixIds",
       params: {
         delim: "-",
-        prefix: (_node, info) => (info.path?.includes("mobile") ? "m" : "d"),
+        prefix: "d",
       },
     },
   ],

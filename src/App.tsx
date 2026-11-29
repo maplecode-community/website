@@ -1,12 +1,11 @@
 import "./reset.css";
 import "./App.css";
-import { DesktopScene, MobileScene } from "./Scene";
+import { Scene } from "./Scene";
 
 export default function App() {
   return (
     <main>
-      <DesktopScene />
-      <MobileScene />
+      <Scene />
     </main>
   );
 }
