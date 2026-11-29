@@ -26,16 +26,16 @@ body {
   max-width: none;
 }
 
-.title--narrow {
+.masthead--narrow {
   display: none;
 }
 
 /* Tablet and phone: the one-line title no longer fits in the visible sky. */
 @media (max-aspect-ratio: 1/1) {
-  .title--wide {
+  .masthead--wide {
     display: none;
   }
-  .title--narrow {
+  .masthead--narrow {
     display: inline;
   }
 }
@@ -51,14 +51,26 @@ body {
   }
 }
 
-.title {
-  font-family: "Style Script", cursive;
-  font-style: italic;
-  fill: white;
+/* Logo + title float together. */
+.masthead {
   pointer-events: none;
   user-select: none;
   /* Units are SVG user units, so the drift scales with the scene. */
   animation: title-float 3s ease-in-out infinite;
+}
+
+.title {
+  font-family: "Style Script", cursive;
+  font-style: italic;
+  fill: white;
+}
+
+.logo__brace {
+  fill: white;
+}
+
+.logo__leaf {
+  fill: #f60100;
 }
 
 @keyframes title-float {
@@ -136,7 +148,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .title,
+  .masthead,
   .window-link__glow {
     animation: none;
   }

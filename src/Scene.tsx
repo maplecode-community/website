@@ -36,6 +36,38 @@ const ICON = {
     "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z",
 };
 
+// The Maple Code logo, {🍁}, from public/logo.svg. The viewBox is cropped to
+// the artwork (x 51–973, y 181–842) so `width`/`top` describe what you see.
+// Braces are white here to match the title; the leaf keeps its red.
+const LOGO_BOX = { x: 51, y: 181, width: 922, height: 661 };
+
+function Logo(props: { cx: number; top: number; width: number }) {
+  return (
+    <svg
+      class="logo"
+      x={props.cx - props.width / 2}
+      y={props.top}
+      width={props.width}
+      height={(props.width * LOGO_BOX.height) / LOGO_BOX.width}
+      viewBox={`${LOGO_BOX.x} ${LOGO_BOX.y} ${LOGO_BOX.width} ${LOGO_BOX.height}`}
+      aria-hidden="true"
+    >
+      <path
+        class="logo__brace"
+        d="M 51.16 540.41 L 51.22 484.17 C 85.98 481.32 113.35 457.65 122.74 423.49 C 135.61 371.83 126.26 314.33 134.26 259.52 C 138.41 236.01 147.93 212.83 168.70 199.49 C 197.08 183.43 229.75 181.38 262.42 181.49 L 262.41 234.27 C 243.39 235.46 223.92 235.71 209.83 249.03 C 187.60 267.42 192.09 299.81 190.33 325.21 C 185.81 367.48 191.85 411.96 175.88 449.39 C 162.43 479.91 132.66 496.11 104.97 511.09 C 129.26 526.87 158.35 540.38 171.03 568.23 C 189.39 601.84 186.22 642.17 189.92 679.76 C 192.44 708.29 187.07 738.26 197.04 761.65 C 209.10 787.21 236.69 790.56 262.43 791.65 L 262.43 841.88 C 224.93 841.70 185.22 840.55 154.43 816.88 C 137.18 797.67 131.66 771.61 132.13 746.89 C 126.96 689.49 138.42 628.47 110.74 577.87 C 99.08 555.79 75.86 543.34 51.16 540.41 Z"
+      />
+      <path
+        class="logo__brace"
+        d="M 761.31 842.35 L 761.21 791.52 C 786.78 791.09 815.12 786.70 826.68 761.15 C 836.32 736.63 831.06 704.89 833.77 676.31 C 837.40 640.12 834.47 601.21 852.50 568.22 C 864.82 540.59 894.35 526.99 918.68 511.06 C 890.75 496.18 861.47 480.17 847.87 449.75 C 831.74 412.82 837.64 366.77 833.19 325.43 C 831.32 299.39 836.12 267.94 813.70 249.01 C 799.76 235.62 779.83 235.55 761.32 234.36 L 761.28 181.48 C 793.89 181.30 826.64 183.43 854.89 199.56 C 874.90 211.87 884.89 235.19 888.93 257.85 C 897.96 312.31 887.35 372.47 901.26 424.78 C 911.20 459.38 938.83 481.30 972.58 484.26 L 972.50 540.60 C 947.45 542.93 924.77 556.01 912.45 578.41 C 885.20 629.15 896.65 690.23 891.54 747.10 C 891.82 771.17 886.28 797.80 869.09 816.92 C 839.14 840.62 797.55 841.41 761.31 842.35 Z"
+      />
+      <path
+        class="logo__leaf"
+        d="M 514.39 795.53 L 492.30 795.56 L 494.64 653.56 L 366.41 675.21 L 375.81 624.74 L 245.53 521.10 L 279.64 503.52 L 255.62 413.40 L 338.16 430.31 L 349.76 386.77 L 427.12 464.89 L 402.49 312.97 L 448.23 335.41 L 501.42 244.61 L 558.31 335.25 L 602.00 313.22 L 581.83 464.83 L 654.16 387.57 L 669.59 430.36 L 749.29 413.36 L 725.73 503.66 L 761.21 520.45 L 628.50 624.66 L 642.31 675.15 L 510.18 653.64 Z"
+      />
+    </svg>
+  );
+}
+
 // Rooted in <g> (not <a>) so Solid builds the template in the SVG namespace.
 function WindowLink(props: { href: string; label: string; icon: string; pane: Pane }) {
   const halo = 10;
@@ -91,19 +123,28 @@ export function Scene() {
       {/* oxlint-disable-next-line solid/no-innerhtml -- our own build-time asset */}
       <g innerHTML={art} />
 
-      {/* Landscape title: one line in the open sky. */}
-      <text class="title title--wide" x="880" y="520" text-anchor="middle" font-size="170">
-        Maple Code
-      </text>
+      {/* Desktop masthead: logo over a one-line title in the open sky. */}
+      <g class="masthead masthead--wide">
+        {/* Nudged right of the text anchor (880): the script's light "M" swash
+            pulls the geometric centre left of the optical one. */}
+        <Logo cx={920} top={230} width={170} />
+        <text class="title" x="880" y="520" text-anchor="middle" font-size="170">
+          Maple Code
+        </text>
+      </g>
 
-      {/* Tablet/phone title: stacked in the sky, "Code" resting level with the
+      {/* Tablet/phone masthead: stacked title, "Code" resting level with the
           top floor's fire-escape platform (y≈565). */}
-      <text class="title title--narrow" x="1200" y="447" text-anchor="middle" font-size="118">
-        <tspan x="1200">Maple</tspan>
-        <tspan x="1200" dy="118">
-          Code
-        </tspan>
-      </text>
+      <g class="masthead masthead--narrow">
+        {/* Optically centred, as above (text anchor is 1200). */}
+        <Logo cx={1225} top={235} width={130} />
+        <text class="title" x="1200" y="447" text-anchor="middle" font-size="118">
+          <tspan x="1200">Maple</tspan>
+          <tspan x="1200" dy="118">
+            Code
+          </tspan>
+        </text>
+      </g>
 
       <WindowLink
         href={LUMA}
