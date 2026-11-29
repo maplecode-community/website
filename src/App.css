@@ -83,6 +83,66 @@ body {
   }
 }
 
+/* --- Skyline screens: each breathes on its own rhythm --- */
+
+.screen-glows,
+.laptop-glow {
+  pointer-events: none;
+}
+
+.screen-glow {
+  fill: #c9ffe6;
+  mix-blend-mode: screen;
+  opacity: 0.1;
+  /* --dur / --delay are set per screen in Scene.tsx */
+  animation: screen-breathe var(--dur, 5s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes screen-breathe {
+  from {
+    opacity: 0.08;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* A couple of screens also stutter briefly once per cycle. */
+.screen-flicker {
+  animation: screen-flicker 7s steps(1) var(--delay, 0s) infinite;
+}
+
+@keyframes screen-flicker {
+  0%,
+  90%,
+  92%,
+  94%,
+  100% {
+    opacity: 1;
+  }
+  91%,
+  93% {
+    opacity: 0.15;
+  }
+}
+
+/* --- Laptop: cool light on the girl's face and hands --- */
+
+.laptop-glow {
+  mix-blend-mode: screen;
+  opacity: 0.3;
+  animation: laptop-glow 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes laptop-glow {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 0.65;
+  }
+}
+
 /* --- Window links: a soft light breathing in the upper pane --- */
 
 .window-link__glow {
@@ -149,7 +209,10 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .masthead,
-  .window-link__glow {
+  .window-link__glow,
+  .screen-glow,
+  .screen-flicker,
+  .laptop-glow {
     animation: none;
   }
   .window-link__glow {

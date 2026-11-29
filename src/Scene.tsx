@@ -1,3 +1,4 @@
+import { For } from "solid-js";
 import sceneSvg from "./assets/cityscape-background-desktop.svg?raw";
 
 // The artwork is optimized by `pnpm optimize:svg`. Here we only strip the
@@ -68,6 +69,70 @@ function Logo(props: { cx: number; top: number; width: number }) {
   );
 }
 
+// Glass of each rooftop screen in the skyline, in art units. Each breathes on
+// its own rhythm (`dur`, `delay`) so the city never pulses in unison; a few
+// also flicker now and then.
+const SCREENS: (Pane & { dur: number; delay: number; flicker?: boolean })[] = [
+  { x: 587, y: 678, width: 93, height: 70, dur: 5.2, delay: -1.1, flicker: true },
+  { x: 234, y: 784, width: 104, height: 64, dur: 4.4, delay: -3.0 },
+  { x: 440, y: 778, width: 114, height: 70, dur: 6.1, delay: -0.4 },
+  { x: 934, y: 753, width: 149, height: 99, dur: 4.8, delay: -2.2 },
+  { x: 100, y: 930, width: 61, height: 55, dur: 5.6, delay: -4.1 },
+  { x: 169, y: 947, width: 31, height: 38, dur: 3.9, delay: -1.7 },
+  { x: 776, y: 923, width: 94, height: 64, dur: 5.0, delay: -3.6 },
+  { x: 1100, y: 924, width: 69, height: 51, dur: 4.2, delay: -0.9, flicker: true },
+  { x: 519, y: 998, width: 61, height: 37, dur: 6.4, delay: -2.8 },
+  { x: 959, y: 1048, width: 83, height: 56, dur: 4.6, delay: -5.0 },
+  { x: 301, y: 1063, width: 84, height: 55, dur: 5.4, delay: -0.2 },
+  { x: 596, y: 1110, width: 75, height: 50, dur: 4.0, delay: -2.5 },
+  { x: 277, y: 1178, width: 43, height: 37, dur: 5.8, delay: -3.3 },
+];
+
+function ScreenGlows() {
+  return (
+    <g class="screen-glows" aria-hidden="true">
+      <For each={SCREENS}>
+        {(s) => (
+          // The wrapper carries the flicker (opacity), so it can't clash with
+          // the breathing animation on the rect.
+          <g
+            class={s.flicker ? "screen-flicker" : undefined}
+            style={{ "--dur": `${s.dur}s`, "--delay": `${s.delay}s` }}
+          >
+            <rect
+              class="screen-glow"
+              x={s.x - 4}
+              y={s.y - 4}
+              width={s.width + 8}
+              height={s.height + 8}
+              rx="4"
+              filter="url(#screen-glow)"
+            />
+          </g>
+        )}
+      </For>
+    </g>
+  );
+}
+
+// Cool light spilling from the girl's laptop onto her face and hands. The lid
+// spans roughly (1233,779)–(1272,810) with its screen facing right, so the
+// light sits right of it, over her face (≈1290,752) and hands (≈1275,808),
+// not on the sky behind the lid.
+function LaptopGlow() {
+  return (
+    <ellipse
+      class="laptop-glow"
+      cx="1287"
+      cy="782"
+      rx="24"
+      ry="36"
+      fill="url(#laptop-light)"
+      aria-hidden="true"
+    />
+  );
+}
+
 // Rooted in <g> (not <a>) so Solid builds the template in the SVG namespace.
 function WindowLink(props: { href: string; label: string; icon: string; pane: Pane }) {
   const halo = 10;
@@ -118,10 +183,20 @@ export function Scene() {
         <filter id="window-glow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="10" />
         </filter>
+        <filter id="screen-glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
+        <radialGradient id="laptop-light">
+          <stop offset="0" stop-color="#e6fff6" stop-opacity="0.9" />
+          <stop offset="1" stop-color="#e6fff6" stop-opacity="0" />
+        </radialGradient>
       </defs>
 
       {/* oxlint-disable-next-line solid/no-innerhtml -- our own build-time asset */}
       <g innerHTML={art} />
+
+      <ScreenGlows />
+      <LaptopGlow />
 
       {/* Desktop masthead: logo over a one-line title in the open sky. */}
       <g class="masthead masthead--wide">
