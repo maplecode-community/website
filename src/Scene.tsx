@@ -29,12 +29,22 @@ const LINKEDIN = "https://www.linkedin.com/company/maplecode-toronto/";
 
 type Pane = { x: number; y: number; width: number; height: number };
 
+// 24×24 brand marks (same paths as the TechTank site's icons).
+const ICON = {
+  luma: "M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z",
+  linkedin:
+    "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z",
+};
+
 // Rooted in <g> (not <a>) so Solid builds the template in the SVG namespace.
-function WindowLink(props: { href: string; label: string; pane: Pane }) {
+function WindowLink(props: { href: string; label: string; icon: string; pane: Pane }) {
   const halo = 10;
+  const iconSize = 44;
   return (
     <g class="window-link">
       <a href={props.href} target="_blank" rel="noopener noreferrer" aria-label={props.label}>
+        {/* Native hover tooltip, like an HTML title attribute. */}
+        <title>{props.label}</title>
         <rect
           class="window-link__glow"
           x={props.pane.x - halo}
@@ -51,6 +61,19 @@ function WindowLink(props: { href: string; label: string; pane: Pane }) {
           width={props.pane.width}
           height={props.pane.height}
         />
+        {/* The brand mark, hung in the window like a sign on the glass. */}
+        {/* Wrapped in <g>: CSS transforms on nested <svg> aren't reliable. */}
+        <g class="window-link__icon">
+          <svg
+            x={props.pane.x + (props.pane.width - iconSize) / 2}
+            y={props.pane.y + (props.pane.height - iconSize) / 2}
+            width={iconSize}
+            height={iconSize}
+            viewBox="0 0 24 24"
+          >
+            <path d={props.icon} />
+          </svg>
+        </g>
       </a>
     </g>
   );
@@ -84,12 +107,14 @@ export function Scene() {
 
       <WindowLink
         href={LUMA}
-        label="Events on Luma"
+        label="Follow us on Luma"
+        icon={ICON.luma}
         pane={{ x: 1519, y: 318, width: 95, height: 97 }}
       />
       <WindowLink
         href={LINKEDIN}
-        label="Maple Code on LinkedIn"
+        label="Follow us on LinkedIn"
+        icon={ICON.linkedin}
         pane={{ x: 1519, y: 714, width: 95, height: 97 }}
       />
     </svg>

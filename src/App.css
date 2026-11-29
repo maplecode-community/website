@@ -108,6 +108,24 @@ body {
   opacity: 0.85;
 }
 
+/* Dark warm ink, like a decal on the lit glass; firms up on hover. */
+.window-link__icon {
+  fill: #3d2f29;
+  opacity: 0.7;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.window-link a:hover .window-link__icon,
+.window-link a:focus-visible .window-link__icon {
+  opacity: 0.95;
+  transform: scale(1.12);
+}
+
 .window-link a:focus-visible {
   outline: none;
 }
