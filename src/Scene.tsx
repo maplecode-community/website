@@ -17,14 +17,14 @@ const LINKEDIN = "https://www.linkedin.com/company/maplecode-toronto/";
 // One scene serves every screen. All coordinates are in the artwork's viewBox
 // units, so the title and links stay glued to the painting at any size.
 //
-// Landscape: `xMaxYMin slice` fills the screen (like object-fit: cover) while
+// Desktop and tablet: `xMaxYMin slice` fills the screen (like object-fit: cover) while
 // pinning the top-right corner; excess is trimmed from the bottom and left.
-// Portrait: App.css sizes the SVG to the full art height and shifts it right,
+// Phones: App.css sizes the SVG to the full art height and shifts it right,
 // cropping the right edge at x≈1700 so the balcony and the left window column
 // stay in view; narrower screens progressively lose the left side.
 //
 // The links sit in the left window column (beside the balcony), the only one
-// that stays visible in portrait. Only the upper pane of each window glows and
+// that stays visible on phones. Only the upper pane of each window glows and
 // is clickable.
 
 type Pane = { x: number; y: number; width: number; height: number };
@@ -73,8 +73,9 @@ export function Scene() {
         Maple Code
       </text>
 
-      {/* Portrait title: stacked in the sky above the balcony. */}
-      <text class="title title--narrow" x="1200" y="300" text-anchor="middle" font-size="118">
+      {/* Tablet/phone title: stacked in the sky, "Code" resting level with the
+          top floor's fire-escape platform (y≈565). */}
+      <text class="title title--narrow" x="1200" y="447" text-anchor="middle" font-size="118">
         <tspan x="1200">Maple</tspan>
         <tspan x="1200" dy="118">
           Code

@@ -3,11 +3,20 @@ body {
   overflow: hidden;
 }
 
+/*
+ * Breakpoints are by aspect ratio, not width: the scene fills the screen and
+ * crops, so what's visible depends on the screen's shape.
+ *
+ *   desktop  aspect > 1      one-line title, top-right pinned crop
+ *   tablet   2/3 < a ≤ 1     stacked title, both window columns kept
+ *   phone    a ≤ 2/3         stacked title, right edge cut at --phone-right-edge
+ */
+
 .scene {
-  /* Artwork size in viewBox units, and where portrait crops its right edge. */
+  /* Artwork size in viewBox units, and where phones crop its right edge. */
   --art-w: 2048;
   --art-h: 1536;
-  --portrait-right-edge: 1700;
+  --phone-right-edge: 1700;
 
   position: fixed;
   top: 0;
@@ -21,19 +30,24 @@ body {
   display: none;
 }
 
-/* Portrait: show the full art height and cut the right edge at
-   --portrait-right-edge. The SVG box matches the art's aspect ratio, so
-   nothing is scaled unevenly; the left side simply runs off-screen. */
+/* Tablet and phone: the one-line title no longer fits in the visible sky. */
 @media (max-aspect-ratio: 1/1) {
-  .scene {
-    width: calc(100dvh * var(--art-w) / var(--art-h));
-    right: calc(100dvh * (var(--portrait-right-edge) - var(--art-w)) / var(--art-h));
-  }
   .title--wide {
     display: none;
   }
   .title--narrow {
     display: inline;
+  }
+}
+
+/* Phone: show the full art height and cut the right edge at
+   --phone-right-edge, so the balcony and the left window column stay large
+   enough. The SVG box matches the art's aspect ratio, so nothing is scaled
+   unevenly; the left side simply runs off-screen. */
+@media (max-aspect-ratio: 2/3) {
+  .scene {
+    width: calc(100dvh * var(--art-w) / var(--art-h));
+    right: calc(100dvh * (var(--phone-right-edge) - var(--art-w)) / var(--art-h));
   }
 }
 
