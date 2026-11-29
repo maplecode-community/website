@@ -119,17 +119,68 @@ function ScreenGlows() {
 // spans roughly (1233,779)–(1272,810) with its screen facing right, so the
 // light sits right of it, over her face (≈1290,752) and hands (≈1275,808),
 // not on the sky behind the lid.
+// Two layers: a broad cyan bloom over her face and chest, and a brighter core
+// right at the screen edge. They flicker irregularly, like a screen as its
+// content changes.
 function LaptopGlow() {
   return (
-    <ellipse
-      class="laptop-glow"
-      cx="1287"
-      cy="782"
-      rx="24"
-      ry="36"
-      fill="url(#laptop-light)"
-      aria-hidden="true"
-    />
+    <g class="laptop-glow" aria-hidden="true">
+      <ellipse cx="1284" cy="784" rx="28" ry="40" fill="url(#laptop-light)" />
+      <ellipse
+        class="laptop-glow__core"
+        cx="1274"
+        cy="796"
+        rx="10"
+        ry="16"
+        fill="url(#laptop-light)"
+      />
+    </g>
+  );
+}
+
+// The sky, as the area left of the building: the outline traces the cornice
+// profile from (1279,37) down to the wall at x≈1375. Flights are clipped to
+// it, so they vanish "behind" the building instead of crossing over it.
+const SKY_OUTLINE =
+  "M0 0 H1279 V55 L1290 58 L1303 80 L1314 84 V96 L1324 101 L1334 108 L1332 120 " +
+  "L1336 130 L1350 144 L1360 164 L1363 190 L1368 200 L1375 210 V1536 H0 Z";
+
+// Faint planes crossing left to right. Higher/smaller/fainter ones read as
+// farther away and move slower. Each animation ends with a long idle stretch
+// (see `fly` in App.css), so the sky is usually quiet.
+const FLIGHTS = [
+  { y: 150, scale: 1, opacity: 0.55, dur: 34, delay: -6, dy: 18 },
+  { y: 330, scale: 0.7, opacity: 0.4, dur: 48, delay: -31, dy: -14 },
+  { y: 90, scale: 0.5, opacity: 0.3, dur: 62, delay: -50, dy: 8 },
+];
+
+function Flights() {
+  return (
+    <g class="flights" clip-path="url(#sky-clip)" aria-hidden="true">
+      <For each={FLIGHTS}>
+        {(f) => (
+          <g
+            class="flight"
+            style={{
+              "--fly-dur": `${f.dur}s`,
+              "--fly-delay": `${f.delay}s`,
+              "--fly-dy": `${f.dy}px`,
+            }}
+          >
+            <g transform={`translate(0 ${f.y}) scale(${f.scale})`} opacity={f.opacity}>
+              {/* contrail, fading out behind the plane */}
+              <rect x="-230" y="-1.5" width="190" height="3" fill="url(#contrail)" />
+              {/* side-view airliner, nose at the origin, flying right */}
+              <path
+                class="flight__body"
+                d="M0 0 C-2 -2.6 -6 -3 -10 -3 L-34 -3 L-40 -11 L-44 -11 L-41 -2 L-43 1 L-36 3 L-10 3 C-6 3 -2 2.6 0 0 Z M-15 1 L-27 11 L-31 11 L-24 1 Z M-37 0 L-44 4 L-46 4 L-42 0 Z"
+              />
+              <circle class="flight__beacon" cx="-43" cy="-10" r="1.6" />
+            </g>
+          </g>
+        )}
+      </For>
+    </g>
   );
 }
 
@@ -187,9 +238,17 @@ export function Scene() {
           <feGaussianBlur stdDeviation="6" />
         </filter>
         <radialGradient id="laptop-light">
-          <stop offset="0" stop-color="#e6fff6" stop-opacity="0.9" />
-          <stop offset="1" stop-color="#e6fff6" stop-opacity="0" />
+          <stop offset="0" stop-color="#bff4ff" stop-opacity="1" />
+          <stop offset="0.5" stop-color="#8fe3ff" stop-opacity="0.5" />
+          <stop offset="1" stop-color="#8fe3ff" stop-opacity="0" />
         </radialGradient>
+        <linearGradient id="contrail">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="1" stop-color="#ffffff" stop-opacity="0.7" />
+        </linearGradient>
+        <clipPath id="sky-clip">
+          <path d={SKY_OUTLINE} />
+        </clipPath>
       </defs>
 
       {/* oxlint-disable-next-line solid/no-innerhtml -- our own build-time asset */}
@@ -197,6 +256,8 @@ export function Scene() {
 
       <ScreenGlows />
       <LaptopGlow />
+      {/* Before the masthead, so planes pass under the logo and title. */}
+      <Flights />
 
       {/* Desktop masthead: logo over a one-line title in the open sky. */}
       <g class="masthead masthead--wide">

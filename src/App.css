@@ -130,16 +130,82 @@ body {
 
 .laptop-glow {
   mix-blend-mode: screen;
-  opacity: 0.3;
-  animation: laptop-glow 2.6s ease-in-out infinite alternate;
+  opacity: 0.7;
+  /* Irregular steps between levels read as a screen changing content. */
+  animation: laptop-flicker 4.3s ease-in-out infinite;
 }
 
-@keyframes laptop-glow {
-  from {
-    opacity: 0.3;
+.laptop-glow__core {
+  opacity: 0.9;
+}
+
+@keyframes laptop-flicker {
+  0%,
+  100% {
+    opacity: 0.6;
   }
-  to {
+  9% {
+    opacity: 0.85;
+  }
+  14% {
+    opacity: 0.55;
+  }
+  31% {
+    opacity: 0.9;
+  }
+  46% {
     opacity: 0.65;
+  }
+  58% {
+    opacity: 1;
+  }
+  63% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.85;
+  }
+}
+
+/* --- Flights: faint planes crossing the sky into the building --- */
+
+.flights {
+  pointer-events: none;
+}
+
+.flight {
+  /* --fly-dur / --fly-delay / --fly-dy are set per flight in Scene.tsx */
+  animation: fly var(--fly-dur, 40s) linear var(--fly-delay, 0s) infinite;
+}
+
+/* Cross from off the left edge to past the building wall (x≈1375) in the
+   first 70% of the cycle, then wait out of sight until the next pass. */
+@keyframes fly {
+  0% {
+    transform: translate(-120px, 0);
+  }
+  70%,
+  100% {
+    transform: translate(1500px, var(--fly-dy, 0px));
+  }
+}
+
+.flight__body {
+  fill: #5e7f86;
+}
+
+.flight__beacon {
+  fill: #ff5a4e;
+  animation: beacon 1.4s steps(1) infinite;
+}
+
+@keyframes beacon {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  15% {
+    opacity: 0;
   }
 }
 
@@ -212,8 +278,12 @@ body {
   .window-link__glow,
   .screen-glow,
   .screen-flicker,
-  .laptop-glow {
+  .laptop-glow,
+  .flight__beacon {
     animation: none;
+  }
+  .flights {
+    display: none;
   }
   .window-link__glow {
     opacity: 0.35;
