@@ -1,54 +1,228 @@
-.style-script-regular {
-  font-family: "Style Script", cursive;
-  font-weight: 400;
-  font-style: italic;
+body {
+  background: #a7c9c6;
+  overflow: hidden;
 }
 
-body {
-  .backdrop {
-    width: 100%;
-    height: 100dvh;
-    object-fit: cover;
-    object-position: right top;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.backdrop,
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.backdrop {
+  object-fit: cover;
+  object-position: right top;
+  user-select: none;
+}
+
+.scene {
+  pointer-events: none;
+}
+
+.scene--glows {
+  mix-blend-mode: screen;
+}
+
+/* Logo + title float together. */
+.masthead {
+  user-select: none;
+  /* Units are SVG user units, so the drift scales with the scene. */
+  animation: title-float 3s ease-in-out infinite;
+}
+
+.title {
+  font-family: "Style Script", cursive;
+  font-style: italic;
+  fill: white;
+}
+
+.logo__brace {
+  fill: white;
+}
+
+.logo__leaf {
+  fill: #f60100;
+}
+
+@keyframes title-float {
+  0%,
+  100% {
+    transform: translateY(0);
   }
-
-  .title {
-    position: absolute;
-    top: 100px;
-    left: 200px;
-    color: white;
-    font-size: 6rem;
+  50% {
+    transform: translateY(-14px);
   }
+}
 
-  .window-luma {
-    position: absolute;
-    top: 180px;
-    right: 310px;
-    width: 120px;
-    height: 250px;
+/* --- Skyline screens: each breathes on its own rhythm --- */
 
-    background: transparent;
+.screen-glow {
+  fill: #c9ffe6;
+  opacity: 0.1;
+  /* --dur / --delay are set per screen in Scene.tsx */
+  animation: screen-breathe var(--dur, 5s) ease-in-out var(--delay, 0s) infinite alternate;
+}
 
-    transition: background 0.6s cubic-bezier(0.075, 0.82, 0.165, 1);
+@keyframes screen-breathe {
+  from {
+    opacity: 0.08;
   }
-
-  .window-linkedin {
-    position: absolute;
-    top: 180px;
-    right: 107px;
-    width: 120px;
-    height: 250px;
-
-    background: transparent;
-
-    transition: background 0.6s cubic-bezier(0.075, 0.82, 0.165, 1);
+  to {
+    opacity: 0.45;
   }
+}
 
-  .window-luma:hover {
-    background: rgba(255, 255, 255, 0.2);
+/* A couple of screens also stutter briefly once per cycle. */
+.screen-flicker {
+  animation: screen-flicker 7s steps(1) var(--delay, 0s) infinite;
+}
+
+@keyframes screen-flicker {
+  0%,
+  90%,
+  92%,
+  94%,
+  100% {
+    opacity: 1;
   }
+  91%,
+  93% {
+    opacity: 0.15;
+  }
+}
 
-  .window-linkedin:hover {
-    background: rgba(255, 255, 255, 0.2);
+/* --- Laptop: cool light on the girl's face and hands --- */
+
+.laptop-glow {
+  opacity: 0.7;
+  /* Irregular steps between levels read as a screen changing content. */
+  animation: laptop-flicker 4.3s ease-in-out infinite;
+}
+
+.laptop-glow__core {
+  opacity: 0.9;
+}
+
+@keyframes laptop-flicker {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  9% {
+    opacity: 0.85;
+  }
+  14% {
+    opacity: 0.55;
+  }
+  31% {
+    opacity: 0.9;
+  }
+  46% {
+    opacity: 0.65;
+  }
+  58% {
+    opacity: 1;
+  }
+  63% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.85;
+  }
+}
+
+/* --- Flights: faint planes crossing the sky into the building --- */
+
+.flight {
+  /* --fly-dur / --fly-delay / --fly-dy are set per flight in Scene.tsx */
+  animation: fly var(--fly-dur, 40s) linear var(--fly-delay, 0s) infinite;
+}
+
+/* Cross from off the left edge to past the building wall (x≈1375) plus the
+   230-unit contrail in the first 70% of the cycle, then wait out of sight. */
+@keyframes fly {
+  0% {
+    transform: translate(-120px, 0);
+  }
+  70%,
+  100% {
+    transform: translate(1650px, var(--fly-dy, 0px));
+  }
+}
+
+.flight__body {
+  fill: #5e7f86;
+}
+
+.flight__beacon {
+  fill: #ff5a4e;
+  animation: beacon 1.4s steps(1) infinite;
+}
+
+@keyframes beacon {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  15% {
+    opacity: 0;
+  }
+}
+
+/* --- Window links: subtle highlight on hover/focus --- */
+
+.window-link__pane {
+  fill: rgba(255, 255, 255, 0);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: fill 0.6s cubic-bezier(0.075, 0.82, 0.165, 1);
+}
+
+.window-link a:hover .window-link__pane,
+.window-link a:focus-visible .window-link__pane {
+  fill: rgba(255, 255, 255, 0.2);
+}
+
+.window-link a:focus-visible {
+  outline: none;
+}
+
+.window-link a:focus-visible .window-link__pane {
+  stroke: white;
+  stroke-width: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .masthead,
+  .screen-glow,
+  .screen-flicker,
+  .laptop-glow,
+  .flight,
+  .flight__beacon {
+    animation: none;
+  }
+  .flights {
+    display: none;
   }
 }
