@@ -3,57 +3,49 @@ body {
   overflow: hidden;
 }
 
-/*
- * Breakpoints are by aspect ratio, not width: the scene fills the screen and
- * crops, so what's visible depends on the screen's shape.
- *
- *   desktop  aspect > 1      one-line title, top-right pinned crop
- *   tablet   2/3 < a ≤ 1     stacked title, both window columns kept
- *   phone    a ≤ 2/3         stacked title, right edge cut at --phone-right-edge
- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 
-.scene {
-  /* Artwork size in viewBox units, and where phones crop its right edge. */
-  --art-w: 2048;
-  --art-h: 1536;
-  --phone-right-edge: 1700;
-
+.stage {
   position: fixed;
-  top: 0;
-  right: 0;
+  inset: 0;
+  overflow: hidden;
+}
+
+.backdrop,
+.scene {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 100dvh;
+  height: 100%;
   max-width: none;
 }
 
-.masthead--narrow {
-  display: none;
+.backdrop {
+  object-fit: cover;
+  object-position: right top;
+  user-select: none;
 }
 
-/* Tablet and phone: the one-line title no longer fits in the visible sky. */
-@media (max-aspect-ratio: 1/1) {
-  .masthead--wide {
-    display: none;
-  }
-  .masthead--narrow {
-    display: inline;
-  }
+.scene {
+  pointer-events: none;
 }
 
-/* Phone: show the full art height and cut the right edge at
-   --phone-right-edge, so the balcony and the left window column stay large
-   enough. The SVG box matches the art's aspect ratio, so nothing is scaled
-   unevenly; the left side simply runs off-screen. */
-@media (max-aspect-ratio: 2/3) {
-  .scene {
-    width: calc(100dvh * var(--art-w) / var(--art-h));
-    right: calc(100dvh * (var(--phone-right-edge) - var(--art-w)) / var(--art-h));
-  }
+.scene--glows {
+  mix-blend-mode: screen;
 }
 
 /* Logo + title float together. */
 .masthead {
-  pointer-events: none;
   user-select: none;
   /* Units are SVG user units, so the drift scales with the scene. */
   animation: title-float 3s ease-in-out infinite;
@@ -85,14 +77,8 @@ body {
 
 /* --- Skyline screens: each breathes on its own rhythm --- */
 
-.screen-glows,
-.laptop-glow {
-  pointer-events: none;
-}
-
 .screen-glow {
   fill: #c9ffe6;
-  mix-blend-mode: screen;
   opacity: 0.1;
   /* --dur / --delay are set per screen in Scene.tsx */
   animation: screen-breathe var(--dur, 5s) ease-in-out var(--delay, 0s) infinite alternate;
@@ -129,7 +115,6 @@ body {
 /* --- Laptop: cool light on the girl's face and hands --- */
 
 .laptop-glow {
-  mix-blend-mode: screen;
   opacity: 0.7;
   /* Irregular steps between levels read as a screen changing content. */
   animation: laptop-flicker 4.3s ease-in-out infinite;
@@ -169,24 +154,20 @@ body {
 
 /* --- Flights: faint planes crossing the sky into the building --- */
 
-.flights {
-  pointer-events: none;
-}
-
 .flight {
   /* --fly-dur / --fly-delay / --fly-dy are set per flight in Scene.tsx */
   animation: fly var(--fly-dur, 40s) linear var(--fly-delay, 0s) infinite;
 }
 
-/* Cross from off the left edge to past the building wall (x≈1375) in the
-   first 70% of the cycle, then wait out of sight until the next pass. */
+/* Cross from off the left edge to past the building wall (x≈1375) plus the
+   230-unit contrail in the first 70% of the cycle, then wait out of sight. */
 @keyframes fly {
   0% {
     transform: translate(-120px, 0);
   }
   70%,
   100% {
-    transform: translate(1500px, var(--fly-dy, 0px));
+    transform: translate(1650px, var(--fly-dy, 0px));
   }
 }
 
@@ -209,59 +190,18 @@ body {
   }
 }
 
-/* --- Window links: a soft light breathing in the upper pane --- */
-
-.window-link__glow {
-  fill: #fff4c2;
-  mix-blend-mode: screen;
-  pointer-events: none;
-  opacity: 0.15;
-  animation: window-glow 2s ease-in-out infinite alternate;
-  transition: opacity 0.4s ease;
-}
-
-/* Offset the second window so the two don't pulse in lockstep. */
-.window-link + .window-link .window-link__glow {
-  animation-delay: -1.6s;
-}
-
-@keyframes window-glow {
-  from {
-    opacity: 0.12;
-  }
-  to {
-    opacity: 0.55;
-  }
-}
+/* --- Window links: subtle highlight on hover/focus --- */
 
 .window-link__pane {
-  /* transparent still counts as painted, so the pane is the hit target */
-  fill: transparent;
+  fill: rgba(255, 255, 255, 0);
   cursor: pointer;
+  pointer-events: auto;
+  transition: fill 0.6s cubic-bezier(0.075, 0.82, 0.165, 1);
 }
 
-.window-link a:hover .window-link__glow,
-.window-link a:focus-visible .window-link__glow {
-  animation: none;
-  opacity: 0.85;
-}
-
-/* Dark warm ink, like a decal on the lit glass; firms up on hover. */
-.window-link__icon {
-  fill: #3d2f29;
-  opacity: 0.7;
-  pointer-events: none;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition:
-    opacity 0.4s ease,
-    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.window-link a:hover .window-link__icon,
-.window-link a:focus-visible .window-link__icon {
-  opacity: 0.95;
-  transform: scale(1.12);
+.window-link a:hover .window-link__pane,
+.window-link a:focus-visible .window-link__pane {
+  fill: rgba(255, 255, 255, 0.2);
 }
 
 .window-link a:focus-visible {
@@ -275,17 +215,14 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .masthead,
-  .window-link__glow,
   .screen-glow,
   .screen-flicker,
   .laptop-glow,
+  .flight,
   .flight__beacon {
     animation: none;
   }
   .flights {
     display: none;
-  }
-  .window-link__glow {
-    opacity: 0.35;
   }
 }
