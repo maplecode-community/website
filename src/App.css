@@ -1,4 +1,5 @@
 body {
+  height: 100dvh;
   background: #a7c9c6;
   overflow: hidden;
 }
@@ -190,27 +191,38 @@ body {
   }
 }
 
-/* --- Window links: subtle highlight on hover/focus --- */
+/* --- Window links --- */
 
-.window-link__pane {
-  fill: rgba(255, 255, 255, 0);
-  cursor: pointer;
-  pointer-events: auto;
-  transition: fill 0.6s cubic-bezier(0.075, 0.82, 0.165, 1);
+.window-luma {
+  position: absolute;
+  top: 180px;
+  right: 310px;
+  width: 120px;
+  height: 250px;
+
+  background: transparent;
+
+  transition: background 0.6s cubic-bezier(0.075, 0.82, 0.165, 1);
 }
 
-.window-link a:hover .window-link__pane,
-.window-link a:focus-visible .window-link__pane {
-  fill: rgba(255, 255, 255, 0.2);
+.window-linkedin {
+  position: absolute;
+  top: 180px;
+  right: 107px;
+  width: 120px;
+  height: 250px;
+
+  background: transparent;
+
+  transition: background 0.6s cubic-bezier(0.075, 0.82, 0.165, 1);
 }
 
-.window-link a:focus-visible {
-  outline: none;
+.window-luma:hover {
+  background: rgba(255, 255, 255, 0.2);
 }
 
-.window-link a:focus-visible .window-link__pane {
-  stroke: white;
-  stroke-width: 3;
+.window-linkedin:hover {
+  background: rgba(255, 255, 255, 0.2);
 }
 
 @media (prefers-reduced-motion: reduce) {

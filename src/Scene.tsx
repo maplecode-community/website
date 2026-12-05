@@ -1,8 +1,5 @@
 import { For } from "solid-js";
 
-const LUMA = "https://luma.com/maplecode";
-const LINKEDIN = "https://www.linkedin.com/company/maplecode-toronto/";
-
 // Overlays share the raster backdrop's 4:3 coordinate system (2048×1536) via
 // `preserveAspectRatio="xMaxYMin slice"`, matching `object-fit: cover` with
 // `object-position: right top` on the <img> underneath.
@@ -156,23 +153,6 @@ function Flights() {
   );
 }
 
-// Rooted in <g> (not <a>) so Solid builds the template in the SVG namespace.
-function WindowLink(props: { href: string; label: string; pane: Rect }) {
-  return (
-    <g class="window-link">
-      <a href={props.href} target="_blank" rel="noopener noreferrer" aria-label={props.label}>
-        <rect
-          class="window-link__pane"
-          x={props.pane.x}
-          y={props.pane.y}
-          width={props.pane.width}
-          height={props.pane.height}
-        />
-      </a>
-    </g>
-  );
-}
-
 export function Scene() {
   return (
     <>
@@ -198,7 +178,12 @@ export function Scene() {
         <LaptopGlow />
       </svg>
 
-      <svg class="scene" viewBox="0 0 2048 1536" preserveAspectRatio="xMaxYMin slice">
+      <svg
+        class="scene"
+        viewBox="0 0 2048 1536"
+        preserveAspectRatio="xMaxYMin slice"
+        aria-hidden="true"
+      >
         <defs>
           <linearGradient id="contrail">
             <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
@@ -213,7 +198,7 @@ export function Scene() {
         <Flights />
 
         {/* Masthead: logo over a one-line title in the open sky. */}
-        <g class="masthead" aria-hidden="true">
+        <g class="masthead">
           {/* Nudged right of the text anchor (880): the script's light "M" swash
               pulls the geometric centre left of the optical one. */}
           <Logo cx={920} top={230} width={170} />
@@ -221,17 +206,6 @@ export function Scene() {
             Maple Code
           </text>
         </g>
-
-        <WindowLink
-          href={LUMA}
-          label="Follow us on Luma"
-          pane={{ x: 1519, y: 318, width: 95, height: 203 }}
-        />
-        <WindowLink
-          href={LINKEDIN}
-          label="Follow us on LinkedIn"
-          pane={{ x: 1769, y: 318, width: 95, height: 203 }}
-        />
       </svg>
     </>
   );
