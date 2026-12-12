@@ -2,49 +2,84 @@
 
 import "./reset.css";
 import "./App.css";
-import { createEffect, createMemo, createSignal } from "solid-js";
+import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import { isServer } from "@solidjs/web";
 import { Scene } from "./Scene";
 
-const IMAGE_WIDTH = 4608;
-const IMAGE_HEIGHT = 3456;
+const DESKTOP_IMAGE_WIDTH = 4608;
+const DESKTOP_IMAGE_HEIGHT = 3456;
+const MOBILE_IMAGE_WIDTH = 2880;
+const MOBILE_IMAGE_HEIGHT = 5120;
+const MOBILE_ASPECT_RATIO = MOBILE_IMAGE_WIDTH / MOBILE_IMAGE_HEIGHT;
 
-const IMAGE_ASPECT_RATIO = IMAGE_WIDTH / IMAGE_HEIGHT;
+const DESKTOP_IMAGE_ASPECT_RATIO = DESKTOP_IMAGE_WIDTH / DESKTOP_IMAGE_HEIGHT;
 
 const SCALE_X = 1050;
 const SCALE_Y = 1000;
 
 const LUMA = {
-  referenceX: {
-    top: 150,
-    right: 214,
-    width: 65,
-    height: 126,
+  desktop: {
+    referenceX: {
+      top: 150,
+      right: 214,
+      width: 65,
+      height: 126,
+    },
+    referenceY: {
+      top: 195,
+      right: 270,
+      width: 87,
+      height: 156,
+    },
   },
-  referenceY: {
-    top: 195,
-    right: 270,
-    width: 87,
-    height: 156,
+  mobile: {
+    referenceX: {
+      top: 209,
+      right: 57,
+      width: 95,
+      height: 169,
+    },
+    referenceY: {
+      top: 192,
+      right: 53,
+      width: 86,
+      height: 153,
+    },
   },
 };
 
 const LINKEDIN = {
-  referenceX: {
-    top: 150,
-    right: 86,
-    width: 65,
-    height: 126,
+  desktop: {
+    referenceX: {
+      top: 150,
+      right: 86,
+      width: 65,
+      height: 126,
+    },
+    referenceY: {
+      top: 195,
+      right: 108,
+      width: 87,
+      height: 156,
+    },
   },
-  referenceY: {
-    top: 195,
-    right: 108,
-    width: 87,
-    height: 156,
+  mobile: {
+    referenceX: {
+      top: 150,
+      right: 86,
+      width: 65,
+      height: 126,
+    },
+    referenceY: {
+      top: 448,
+      right: 53,
+      width: 88,
+      height: 160,
+    },
   },
 };
 
-type Content = typeof LUMA;
+type Content = (typeof LUMA)["desktop"];
 
 function calculate(content: Content, size: { width: number; height: number }, isWider: boolean) {
   if (isWider) {
@@ -83,7 +118,10 @@ export default function App() {
   );
 
   const windowAspectRatio = createMemo(() => size().width / size().height);
-  const isWiderThanImageAspectRatio = createMemo(() => windowAspectRatio() > IMAGE_ASPECT_RATIO);
+  const isWiderThanImageAspectRatio = createMemo(
+    () => windowAspectRatio() > DESKTOP_IMAGE_ASPECT_RATIO,
+  );
+  const showMobileBackdrop = createMemo(() => windowAspectRatio() < MOBILE_ASPECT_RATIO);
 
   if (!isServer) {
     window.addEventListener("resize", () => {
@@ -97,8 +135,20 @@ export default function App() {
     });
   }
 
-  const lumaBox = createMemo(() => calculate(LUMA, size(), isWiderThanImageAspectRatio()));
-  const linkedInBox = createMemo(() => calculate(LINKEDIN, size(), isWiderThanImageAspectRatio()));
+  const lumaBox = createMemo(() => {
+    if (showMobileBackdrop()) {
+      return calculate(LUMA.mobile, size(), isWiderThanImageAspectRatio());
+    } else {
+      return calculate(LUMA.desktop, size(), isWiderThanImageAspectRatio());
+    }
+  });
+  const linkedInBox = createMemo(() => {
+    if (showMobileBackdrop()) {
+      return calculate(LINKEDIN.mobile, size(), isWiderThanImageAspectRatio());
+    } else {
+      return calculate(LINKEDIN.desktop, size(), isWiderThanImageAspectRatio());
+    }
+  });
 
   createEffect(
     () => isWiderThanImageAspectRatio(),
@@ -110,11 +160,17 @@ export default function App() {
   return (
     <main class="stage">
       <h1 class="sr-only">Maple Code</h1>
-      <img class="backdrop" src="/backdrop-desktop.png" alt="" />
+      <Show when={showMobileBackdrop()}>
+        {(_) => <img class="backdrop" src="/backdrop-mobile.png" alt="" />}
+      </Show>
+      <Show when={!showMobileBackdrop()}>
+        {(_) => <img class="backdrop" src="/backdrop-desktop.png" alt="" />}
+      </Show>
       <Scene />
       <a
         class="window-luma"
         style={{
+          background: "red",
           top: `${lumaBox().top}px`,
           right: `${lumaBox().right}px`,
           width: `${lumaBox().width}px`,
@@ -128,6 +184,7 @@ export default function App() {
       <a
         class="window-linkedin"
         style={{
+          background: "green",
           top: `${linkedInBox().top}px`,
           right: `${linkedInBox().right}px`,
           width: `${linkedInBox().width}px`,
