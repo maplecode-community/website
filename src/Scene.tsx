@@ -21,12 +21,11 @@ const LINKEDIN = "https://www.linkedin.com/company/maplecode-toronto/";
 // Desktop and tablet: `xMaxYMin slice` fills the screen (like object-fit: cover) while
 // pinning the top-right corner; excess is trimmed from the bottom and left.
 // Phones: App.css sizes the SVG to the full art height and shifts it right,
-// cropping the right edge at x≈1700 so the balcony and the left window column
-// stay in view; narrower screens progressively lose the left side.
+// cropping the right edge at x≈1910, just past the second window column;
+// narrower screens progressively lose the left side.
 //
-// The links sit in the left window column (beside the balcony), the only one
-// that stays visible on phones. Only the upper pane of each window glows and
-// is clickable.
+// The links sit in the left window column (beside the balcony). Only the
+// upper pane of each window glows and is clickable.
 
 type Pane = { x: number; y: number; width: number; height: number };
 

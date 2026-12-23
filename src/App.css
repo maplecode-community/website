@@ -16,7 +16,7 @@ body {
   /* Artwork size in viewBox units, and where phones crop its right edge. */
   --art-w: 2048;
   --art-h: 1536;
-  --phone-right-edge: 1700;
+  --phone-right-edge: 1910;
 
   position: fixed;
   top: 0;
@@ -41,9 +41,10 @@ body {
 }
 
 /* Phone: show the full art height and cut the right edge at
-   --phone-right-edge, so the balcony and the left window column stay large
-   enough. The SVG box matches the art's aspect ratio, so nothing is scaled
-   unevenly; the left side simply runs off-screen. */
+   --phone-right-edge, just past the second window column (its lintel ends
+   at x≈1903), trimming only the fire escape beyond it. The SVG box matches
+   the art's aspect ratio, so nothing is scaled unevenly; the left side
+   simply runs off-screen. */
 @media (max-aspect-ratio: 2/3) {
   .scene {
     width: calc(100dvh * var(--art-w) / var(--art-h));
