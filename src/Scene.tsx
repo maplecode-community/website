@@ -183,6 +183,79 @@ function Flights() {
   );
 }
 
+// Phone masthead: a shop sign on the facade, replacing the sky masthead that
+// the phone crop would clip. The board runs from partway up the cornice's
+// dentil row (y≈132) to just above the window lintels (y≈264), centred at
+// x≈1691 (midway between the lintels) and kept ~20 units inside the phone
+// crop edge (x≈1910).
+//
+// Everything inside is derived from the board and font size, using Style
+// Script's metrics measured in Chrome (per em): ascenders rise 0.77 above the
+// baseline, the "p" descends 0.34, the ink of "Maple Code" is 4.205 wide and
+// starts 0.07 right of the text's x.
+//   - The logo is as tall as the ascenders and sits on the baseline, so its
+//     top meets M/l/C/d and its bottom meets the baseline.
+//   - The visual centre of the wordmark (≈0.36em above the baseline) sits at
+//     the board's vertical centre; the descender reaches into the padding.
+//   - Logo + gap + text ink are centred horizontally on the board.
+const SIGN = { cx: 1691, top: 132, bottom: 261, width: 398, font: 58 };
+const STYLE_SCRIPT = { ascent: 0.77, inkWidth: 4.205, inkStart: 0.07, opticalMid: 0.36 };
+
+function Banner() {
+  const f = SIGN.font;
+  const board = {
+    x: SIGN.cx - SIGN.width / 2,
+    y: SIGN.top,
+    w: SIGN.width,
+    h: SIGN.bottom - SIGN.top,
+  };
+  const inset = 7;
+  const bolt = 13;
+  const baseline = board.y + board.h / 2 + STYLE_SCRIPT.opticalMid * f;
+  const logoH = STYLE_SCRIPT.ascent * f;
+  const logoW = (logoH * LOGO_BOX.width) / LOGO_BOX.height;
+  const gap = 0.32 * f;
+  const contentW = logoW + gap + STYLE_SCRIPT.inkWidth * f;
+  const start = SIGN.cx - contentW / 2;
+  const boltPts = [
+    [board.x + bolt, board.y + bolt],
+    [board.x + board.w - bolt, board.y + bolt],
+    [board.x + bolt, board.y + board.h - bolt],
+    [board.x + board.w - bolt, board.y + board.h - bolt],
+  ];
+  return (
+    <g class="banner">
+      <rect
+        class="banner__shadow"
+        x={board.x + 5}
+        y={board.y + 5}
+        width={board.w}
+        height={board.h}
+        rx="5"
+      />
+      <rect class="banner__board" x={board.x} y={board.y} width={board.w} height={board.h} rx="5" />
+      <rect
+        class="banner__trim"
+        x={board.x + inset}
+        y={board.y + inset}
+        width={board.w - inset * 2}
+        height={board.h - inset * 2}
+        rx="3"
+      />
+      <For each={boltPts}>{(p) => <circle class="banner__bolt" cx={p[0]} cy={p[1]} r="2.4" />}</For>
+      <Logo cx={start + logoW / 2} top={baseline - logoH} width={logoW} />
+      <text
+        class="title"
+        x={start + logoW + gap - STYLE_SCRIPT.inkStart * f}
+        y={baseline}
+        font-size={`${f}`}
+      >
+        Maple Code
+      </text>
+    </g>
+  );
+}
+
 // Rooted in <g> (not <a>) so Solid builds the template in the SVG namespace.
 function WindowLink(props: { href: string; label: string; icon: string; pane: Pane }) {
   const halo = 10;
@@ -280,6 +353,8 @@ export function Scene() {
           </tspan>
         </text>
       </g>
+
+      <Banner />
 
       <WindowLink
         href={LUMA}

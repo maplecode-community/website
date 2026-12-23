@@ -26,7 +26,8 @@ body {
   max-width: none;
 }
 
-.masthead--narrow {
+.masthead--narrow,
+.banner {
   display: none;
 }
 
@@ -36,6 +37,17 @@ body {
     display: none;
   }
   .masthead--narrow {
+    display: inline;
+  }
+}
+
+/* Phone: the crop clips the sky, so the masthead moves onto the building as
+   a shop sign. Same breakpoint as the phone crop below. */
+@media (max-aspect-ratio: 2/3) {
+  .masthead--narrow {
+    display: none;
+  }
+  .banner {
     display: inline;
   }
 }
@@ -50,6 +62,33 @@ body {
     width: calc(100dvh * var(--art-w) / var(--art-h));
     right: calc(100dvh * (var(--phone-right-edge) - var(--art-w)) / var(--art-h));
   }
+}
+
+/* --- Facade sign (phone masthead) --- */
+
+.banner {
+  pointer-events: none;
+  user-select: none;
+}
+
+.banner__shadow {
+  fill: #2a1a18;
+  opacity: 0.35;
+}
+
+.banner__board {
+  fill: #2b2725;
+}
+
+.banner__trim {
+  fill: none;
+  stroke: #e9e2cc;
+  stroke-opacity: 0.55;
+  stroke-width: 2;
+}
+
+.banner__bolt {
+  fill: #9a917e;
 }
 
 /* Logo + title float together. */
