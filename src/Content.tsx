@@ -1,4 +1,5 @@
 import { For } from "solid-js";
+import { ICON } from "./icons";
 import "./Content.css";
 
 // Copy is drawn from Maple Code's Meetup group and Mob Programming event
@@ -36,10 +37,10 @@ const RULES = [
 ];
 
 const LINKS = [
-  { href: MEETUP, label: "Join on Meetup", primary: true },
-  { href: LUMA, label: "Follow on Luma" },
-  { href: LINKEDIN, label: "LinkedIn" },
-  { href: DISCORD, label: "Discord" },
+  { href: MEETUP, label: "Join on Meetup", icon: ICON.meetup, primary: true },
+  { href: LUMA, label: "Follow on Luma", icon: ICON.luma },
+  { href: LINKEDIN, label: "LinkedIn", icon: ICON.linkedin },
+  { href: DISCORD, label: "Discord", icon: ICON.discord },
 ];
 
 export function Content() {
@@ -109,19 +110,15 @@ export function Content() {
         </div>
       </section>
 
-      <section class="section start">
-        <p class="eyebrow">Got an idea?</p>
-        <h2 class="section__title">Start something</h2>
-        <p class="lead">
-          Maple Code is a place where we experiment with new event formats all the time. But it's
-          not a genie in a lamp: if you want a new event to exist, take charge and we'll help you
-          run it.
-        </p>
+      <section class="section socials" aria-label="Find us online">
         <ul class="links">
           <For each={LINKS}>
             {(link) => (
               <li>
                 <a class={link.primary ? "button button--primary" : "button"} href={link.href}>
+                  <svg class="button__icon" viewBox={link.icon.box} aria-hidden="true">
+                    <path d={link.icon.d} />
+                  </svg>
                   {link.label}
                 </a>
               </li>
