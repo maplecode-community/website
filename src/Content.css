@@ -1,5 +1,6 @@
 /* Content below the banner. Colours come from the art: the sign's
-   charcoal, its cream trim, the sky teal and the maple leaf red. */
+   charcoal, its cream trim, the sky teal, and a brick red that is softer
+   than the logo's leaf so it doesn't shout. */
 
 .content {
   --ink: #e9e2cc;
@@ -8,7 +9,8 @@
   --card: #2d2926;
   --line: rgb(233 226 204 / 0.14);
   --sky: #a7c9c6;
-  --maple: #f60100;
+  --accent: #b83a30;
+  --accent-hover: #c94a3f;
 
   background: var(--bg);
   color: var(--ink);
@@ -145,7 +147,7 @@
   width: 1.85rem;
   height: 1.85rem;
   border-radius: 50%;
-  background: var(--maple);
+  background: var(--accent);
   color: white;
   font-size: 0.9375rem;
   font-weight: 700;
@@ -162,8 +164,8 @@
 
 .rules {
   padding: 1.5rem;
-  border-left: 3px solid var(--maple);
-  background: rgb(246 1 0 / 0.06);
+  border-left: 3px solid var(--accent);
+  background: rgb(184 58 48 / 0.08);
 }
 
 .rules__title {
@@ -201,15 +203,15 @@
 }
 
 .button--primary {
-  border-color: var(--maple);
-  background: var(--maple);
+  border-color: var(--accent);
+  background: var(--accent);
   color: white;
 }
 
 .button--primary:hover,
 .button--primary:focus-visible {
-  border-color: #ff3a33;
-  background: #ff3a33;
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
 }
 
 .button__icon {
@@ -248,4 +250,10 @@
   .button:focus-visible {
     transform: none;
   }
+}
+
+.footer__copyright {
+  margin-top: 0.35rem;
+  font-size: 0.8125rem;
+  opacity: 0.75;
 }

@@ -1,18 +1,14 @@
 import { For } from "solid-js";
 import { ICON } from "./icons";
+import { DISCORD, LINKEDIN, LUMA } from "./links";
 import "./Content.css";
 
-// Copy is drawn from Maple Code's Meetup group and Mob Programming event
-// pages. Stats are rounded down so they don't go stale too quickly.
-const MEETUP = "https://www.meetup.com/maple-code/";
-const LUMA = "https://luma.com/maplecode";
-const LINKEDIN = "https://www.linkedin.com/company/maplecode-toronto/";
-const DISCORD = "https://discord.gg/xwjDdVSw3E";
+// Copy is drawn from Maple Code's group and Mob Programming event pages.
+// Stats are rounded down so they don't go stale too quickly.
 
 const STATS = [
   { value: "1,900+", label: "members" },
   { value: "140+", label: "events hosted" },
-  { value: "4.8★", label: "on Meetup" },
 ];
 
 const STEPS = [
@@ -37,10 +33,9 @@ const RULES = [
 ];
 
 const LINKS = [
-  { href: MEETUP, label: "Join on Meetup", icon: ICON.meetup, primary: true },
-  { href: LUMA, label: "Follow on Luma", icon: ICON.luma },
+  { href: LUMA, label: "Follow on Luma", icon: ICON.luma, primary: true },
+  { href: DISCORD, label: "Join our Discord", icon: ICON.discord },
   { href: LINKEDIN, label: "LinkedIn", icon: ICON.linkedin },
-  { href: DISCORD, label: "Discord", icon: ICON.discord },
 ];
 
 export function Content() {
@@ -86,7 +81,7 @@ export function Content() {
               <dd>A laptop and a project, or curiosity</dd>
             </div>
           </dl>
-          <a class="button button--primary" href={MEETUP}>
+          <a class="button button--primary" href={LUMA}>
             See the next session
           </a>
         </div>
@@ -129,6 +124,9 @@ export function Content() {
 
       <footer class="footer">
         <p>Maple Code · Toronto, Canada · Run by volunteers</p>
+        <p class="footer__copyright">
+          © {new Date().getFullYear()} Maple Code. All rights reserved.
+        </p>
       </footer>
     </main>
   );

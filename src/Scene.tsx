@@ -1,6 +1,7 @@
 import { For } from "solid-js";
 import sceneSvg from "./assets/cityscape-background-desktop.svg?raw";
 import { ICON, type BrandIcon } from "./icons";
+import { DISCORD, LINKEDIN, LUMA } from "./links";
 
 // The artwork is optimized by `pnpm optimize:svg`. Here we only strip the
 // outer <svg> wrapper so the paths can be inlined into ours.
@@ -12,9 +13,6 @@ function inlineArt(raw: string) {
 // so the client bundle doesn't need the (large) path data at all —
 // import.meta.env.SSR is replaced at build time, letting it tree-shake away.
 const art = import.meta.env.SSR ? inlineArt(sceneSvg) : "";
-
-const LUMA = "https://luma.com/maplecode";
-const LINKEDIN = "https://www.linkedin.com/company/maplecode-toronto/";
 
 // One scene serves every screen. All coordinates are in the artwork's viewBox
 // units, so the title and links stay glued to the painting at any size.
@@ -361,6 +359,12 @@ export function Scene() {
         label="Follow us on LinkedIn"
         icon={ICON.linkedin}
         pane={{ x: 1519, y: 714, width: 95, height: 97 }}
+      />
+      <WindowLink
+        href={DISCORD}
+        label="Join us on Discord"
+        icon={ICON.discord}
+        pane={{ x: 1767, y: 318, width: 95, height: 97 }}
       />
     </svg>
   );

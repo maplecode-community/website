@@ -357,9 +357,13 @@ body {
   transition: opacity 0.4s ease;
 }
 
-/* Offset the second window so the two don't pulse in lockstep. */
+/* Offset the windows so they don't pulse in lockstep. */
 .window-link + .window-link .window-link__glow {
   animation-delay: -1.6s;
+}
+
+.window-link + .window-link + .window-link .window-link__glow {
+  animation-delay: -0.8s;
 }
 
 @keyframes window-glow {
