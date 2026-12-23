@@ -1,6 +1,37 @@
 body {
-  background: #a7c9c6;
+  /* Matches the content below, so overscroll at the bottom blends in. */
+  background: #23201e;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The art is the banner: exactly one screen tall. svh (not dvh) so the
+   banner doesn't resize, and the art rescale, when a phone's address bar
+   collapses on scroll. */
+.hero {
+  position: relative;
+  height: 100svh;
   overflow: hidden;
+  background: #a7c9c6;
+}
+
+/* Soft fade from the art into the content's charcoal. */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 9svh;
+  background: linear-gradient(to bottom, rgb(35 32 30 / 0), #23201e);
+  pointer-events: none;
+}
+
+/* Nothing to animate while the banner is out of view. */
+.hero--offscreen * {
+  animation-play-state: paused !important;
 }
 
 /*
@@ -18,11 +49,11 @@ body {
   --art-h: 1536;
   --phone-right-edge: 1910;
 
-  position: fixed;
+  position: absolute;
   top: 0;
   right: 0;
   width: 100%;
-  height: 100dvh;
+  height: 100%;
   max-width: none;
 }
 
@@ -59,8 +90,74 @@ body {
    simply runs off-screen. */
 @media (max-aspect-ratio: 2/3) {
   .scene {
-    width: calc(100dvh * var(--art-w) / var(--art-h));
-    right: calc(100dvh * (var(--phone-right-edge) - var(--art-w)) / var(--art-h));
+    width: calc(100svh * var(--art-w) / var(--art-h));
+    right: calc(100svh * (var(--phone-right-edge) - var(--art-w)) / var(--art-h));
+  }
+}
+
+/* --- Scroll cue: hints that there's more below the banner --- */
+
+.scroll-cue {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: max(1.5rem, 4svh);
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-inline: auto;
+  border: 1px solid rgb(233 226 204 / 0.55);
+  border-radius: 50%;
+  background: rgb(43 39 37 / 0.72);
+  backdrop-filter: blur(4px);
+  color: #e9e2cc;
+  animation: cue-bob 2s ease-in-out infinite;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.scroll-cue:hover,
+.scroll-cue:focus-visible {
+  border-color: #e9e2cc;
+  background: rgb(43 39 37 / 0.9);
+}
+
+@keyframes cue-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+/* Where supported, fade the cue out over the first part of the scroll. */
+@supports (animation-timeline: scroll()) {
+  .scroll-cue {
+    animation:
+      cue-bob 2s ease-in-out infinite,
+      cue-fade linear both;
+    animation-range:
+      normal,
+      0 25svh;
+  }
+  /* Kept in its own, more specific rule: the minifier otherwise folds the
+     timeline into the animation shorthand, where browsers ignore it. It
+     names the root because .hero (overflow: hidden) is itself a scroll
+     container, just one that never scrolls. */
+  .hero > .scroll-cue {
+    animation-timeline: auto, scroll(root);
+  }
+}
+
+@keyframes cue-fade {
+  to {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 
@@ -314,6 +411,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero > .scroll-cue {
+    animation: none;
+  }
   .masthead,
   .window-link__glow,
   .screen-glow,
