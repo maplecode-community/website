@@ -74,7 +74,9 @@ export function Content() {
             </div>
             <div>
               <dt>Where</dt>
-              <dd>A café at 33 Yonge St, Toronto</dd>
+              <dd>
+                It rotates, so check the <a href={LUMA}>event page on Luma</a>
+              </dd>
             </div>
             <div>
               <dt>Bring</dt>

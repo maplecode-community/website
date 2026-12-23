@@ -119,6 +119,17 @@
   margin: 0;
 }
 
+.details a {
+  color: var(--ink);
+  text-decoration-color: var(--sky);
+  text-underline-offset: 0.2em;
+}
+
+.details a:hover,
+.details a:focus-visible {
+  color: var(--sky);
+}
+
 .steps {
   display: grid;
   gap: 1rem;
